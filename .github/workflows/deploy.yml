@@ -1,0 +1,39 @@
+name: Deploy to EC2
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub environment containing deployment secrets
+        required: true
+        default: production
+
+permissions: {}
+
+concurrency:
+  group: cold-chain-ec2-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Require SSH host verification
+        env:
+          EC2_HOST_FINGERPRINT: ${{ secrets.EC2_HOST_FINGERPRINT }}
+        run: test -n "$EC2_HOST_FINGERPRINT"
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          fingerprint: ${{ secrets.EC2_HOST_FINGERPRINT }}
+          script: |
+            set -eu
+            cd /home/ubuntu/cold-chain-logistics-FDE-Project
+            git pull --ff-only origin main
+            .venv/bin/python -m pip install -r requirements.txt
+            sudo -n systemctl restart streamlit

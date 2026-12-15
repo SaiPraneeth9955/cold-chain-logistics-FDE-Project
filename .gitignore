@@ -1,0 +1,44 @@
+# Local credentials and keys
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+.aws/
+
+# Local data and material pending redistribution clearance
+/data/raw/
+/data/cache/
+/data/policy/*
+!/data/policy/demo_sop.md
+/Misc/
+/notes.pdf
+*.pdf
+
+# Runtime, validation and editor artifacts
+.venv/
+venv/
+env/
+.validation/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+*.egg-info/
+build/
+dist/
+*.log
+*.tmp
+*.bak
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
